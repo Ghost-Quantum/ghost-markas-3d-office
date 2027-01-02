@@ -1,0 +1,17 @@
+name: conformance-check
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Clone spec repo and run official checker
+        run: |
+          git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web spec
+          cd spec && git log --oneline -1
+          which google-chrome chromium chromium-browser || true
+          node conformance/check_site.mjs https://ghost-markas-live.vercel.app/ --chrome "$(which google-chrome || which chromium || which chromium-browser)" 2>&1 | tee /tmp/check.txt
+          grep -E '^Result:' /tmp/check.txt
